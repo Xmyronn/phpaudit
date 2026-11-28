@@ -343,7 +343,7 @@ or stored data an attacker previously wrote) reaches the sink WITHOUT effective 
 Effective means: prepared statements with bound params, intval/(int) casts, strict whitelists, \
 basename + extension whitelist, realpath prefix checks, htmlspecialchars with the right context, \
 escapeshellarg, etc. Note weak or bypassable sanitization (blacklists, addslashes in numeric context, \
-str_replace('../',''))), and say why it is bypassable.
+str_replace('../','')), and say why it is bypassable.
 4. Check reachability: is the file or function reachable by an unauthenticated user? Look for \
 session/auth/capability checks (e.g. $_SESSION checks, is_admin(), a global auth include, \
 defined('ABSPATH') guards). Record the answer in auth_required.
