@@ -105,6 +105,22 @@ def test_validation():
     assert pa.validate_finding(repo, dict(GOOD, evidence="    4| " + GOOD["evidence"]))[0]
 
 
+def test_symlink_cannot_leak_outside_files():
+    outside = Path(tempfile.mkdtemp()) / "secret.txt"
+    outside.write_text("TOPSECRET_TOKEN_12345\n")
+    root = make_repo()
+    (root / "leak.php").symlink_to(outside)
+    repo = pa.Repo(root)
+    assert "TOPSECRET" not in repo.grep_code("TOPSECRET")
+    assert "leak.php" not in repo.list_files()
+    assert "leak.php" not in [s["file"] for s in pa.prescan_repo(root, False, None)]
+    try:
+        repo.read_file("leak.php")
+        raise AssertionError("read_file followed a symlink outside the repo")
+    except ValueError:
+        pass
+
+
 class _B:
     def __init__(self, **k):
         self.__dict__.update(k)

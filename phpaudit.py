@@ -111,6 +111,8 @@ def iter_php_files(root: Path, include_vendor: bool = False):
         dirnames[:] = [d for d in dirnames if d not in skip]
         for fn in filenames:
             p = Path(dirpath) / fn
+            if p.is_symlink():  # a symlink could point outside the repo (e.g. at ~/.ssh)
+                continue
             if p.suffix.lower() in PHP_EXTS:
                 try:
                     if p.stat().st_size <= MAX_FILE_BYTES:
@@ -201,6 +203,8 @@ class Repo:
             dirnames[:] = sorted(d for d in dirnames if d not in skip)
             for fn in sorted(filenames):
                 p = Path(dirpath) / fn
+                if p.is_symlink():  # never read through symlinks; they can point outside the repo
+                    continue
                 if php_only and p.suffix.lower() not in PHP_EXTS:
                     continue
                 yield p

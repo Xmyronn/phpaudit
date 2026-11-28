@@ -169,6 +169,21 @@ that yourself on known-vulnerable apps.
   still find it if it reads that file.
 - **Cost.** Each audited file is a multi-turn API session. Start with a small `--max-files`.
 
+## Security notes
+
+- **Your code leaves your machine.** In the agent stage, the files the agent reads are sent to the
+  Anthropic API. Do not audit code you are not allowed to share with a third-party service (client or NDA
+  code). `--dry-run` sends nothing.
+- **Treat the target repo as untrusted input.** Comments or strings inside a repo can try to steer the model
+  (prompt injection). The damage is limited: the agent is read-only, cannot run commands, and every
+  finding's evidence is checked in code. The worst case is a misleading finding, so keep verifying by hand.
+- **Symlinks are never followed** and paths cannot escape the repo root, so a hostile repo cannot make the
+  tool read files such as `~/.ssh/id_rsa`.
+- **API key.** It is read from the `ANTHROPIC_API_KEY` environment variable only and is never written to
+  disk or to reports. Do not commit `.env` files (they are in `.gitignore`).
+- **Reports contain code and local paths.** `audit_report.*` includes snippets of the audited code and your
+  local repo path. Do not publish them for programs that forbid disclosure.
+
 ## Responsible use
 
 Only audit code you are authorized to test: your own, open-source projects for research, or assets in scope
