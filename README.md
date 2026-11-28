@@ -1,4 +1,4 @@
-# phpaudit
+# SinkHound
 
 An LLM-assisted source-code auditor for PHP applications. It finds dangerous sinks, lets Claude trace
 user input to them using code-reading tools, and **machine-verifies every finding's evidence** before it
@@ -7,7 +7,7 @@ reaches the report.
 It is built for bug-bounty and CVE research on open-source PHP apps: it narrows a large codebase down to a
 short, ranked list of leads that you then confirm by hand.
 
-> **Everything phpaudit reports is a lead, not a confirmed vulnerability.** The evidence checker proves the
+> **Everything SinkHound reports is a lead, not a confirmed vulnerability.** The evidence checker proves the
 > quoted code exists in the file. It cannot prove the bug is exploitable. Always verify manually before
 > you report anything.
 
@@ -48,7 +48,7 @@ short, ranked list of leads that you then confirm by hand.
 
 ### Why the evidence check matters
 
-The most common LLM failure in code auditing is inventing code or line numbers. phpaudit rejects any
+The most common LLM failure in code auditing is inventing code or line numbers. SinkHound rejects any
 finding whose quoted code is not really in the file, so what reaches your report at least points at real
 lines.
 
@@ -70,8 +70,8 @@ lines.
 ## Install
 
 ```bash
-git clone https://github.com/Xmyronn/phpaudit.git
-cd phpaudit
+git clone https://github.com/Xmyronn/SinkHound.git
+cd SinkHound
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 export ANTHROPIC_API_KEY=sk-ant-...
@@ -81,16 +81,16 @@ export ANTHROPIC_API_KEY=sk-ant-...
 
 ```bash
 # 1. Free pre-scan: see which files rank highest, no API calls
-python phpaudit.py /path/to/repo --dry-run
+python sinkhound.py /path/to/repo --dry-run
 
 # 2. Small first run, with live tool-call output
-python phpaudit.py /path/to/repo --max-files 5 -v
+python sinkhound.py /path/to/repo --max-files 5 -v
 
 # 3. Full run
-python phpaudit.py /path/to/repo --max-files 25 --out ./results
+python sinkhound.py /path/to/repo --max-files 25 --out ./results
 
 # Only one part of the app
-python phpaudit.py /path/to/repo --only 'admin/*'
+python sinkhound.py /path/to/repo --only 'admin/*'
 ```
 
 ### Options
@@ -98,8 +98,8 @@ python phpaudit.py /path/to/repo --only 'admin/*'
 | Option | Default | Meaning |
 |---|---|---|
 | `repo` | required | Path to the PHP repository |
-| `--out DIR` | `phpaudit_out` | Output directory |
-| `--model NAME` | `claude-sonnet-5-5` | Claude model. Also settable with `PHPAUDIT_MODEL` |
+| `--out DIR` | `sinkhound_out` | Output directory |
+| `--model NAME` | `claude-sonnet-5-5` | Claude model. Also settable with `SINKHOUND_MODEL` |
 | `--max-files N` | `25` | Audit at most N top-ranked files |
 | `--max-turns N` | `20` | Max tool-use turns per file |
 | `--min-score N` | `8` | Skip files whose pre-scan score is below N |
@@ -120,14 +120,14 @@ python phpaudit.py /path/to/repo --only 'admin/*'
 
 1. Run `--dry-run` and sanity-check the ranking.
 2. Run on a **known-vulnerable** target first (an app and version with a CVE you already understand). If
-   phpaudit cannot rediscover a bug you already know about, tune before trusting it on new targets.
+   SinkHound cannot rediscover a bug you already know about, tune before trusting it on new targets.
 3. Run on the real target with a low `--max-files`, then raise it.
 4. Open `audit_report.md`. For each finding, reproduce it manually in a local lab install of the app.
 5. Only report what you reproduced yourself.
 
 ## Example: header-controlled SQL injection
 
-A pattern phpaudit is designed to catch (shopping-cart style code where the client IP is trusted):
+A pattern SinkHound is designed to catch (shopping-cart style code where the client IP is trusted):
 
 ```php
 $ip = isset($_SERVER['HTTP_X_FORWARDED_FOR']) ? $_SERVER['HTTP_X_FORWARDED_FOR'] : $_SERVER['REMOTE_ADDR'];
@@ -145,7 +145,7 @@ verified code, and a manual test to run.
 The tests run offline with a scripted fake model, so no API key is needed:
 
 ```bash
-python tests/test_phpaudit.py
+python tests/test_sinkhound.py
 # or: pytest
 ```
 
@@ -187,15 +187,15 @@ that yourself on known-vulnerable apps.
 ## Responsible use
 
 Only audit code you are authorized to test: your own, open-source projects for research, or assets in scope
-for a bug-bounty program. phpaudit reads local files only, but what you do with the findings is on you.
+for a bug-bounty program. SinkHound reads local files only, but what you do with the findings is on you.
 Follow coordinated disclosure, and do not run exploits against systems you do not own or have permission to
 test.
 
 ## Project layout
 
 ```
-phpaudit.py              the whole tool (pre-scan, tools, agent loop, validator, reports)
-tests/test_phpaudit.py   offline tests
+sinkhound.py              the whole tool (pre-scan, tools, agent loop, validator, reports)
+tests/test_sinkhound.py   offline tests
 requirements.txt
 ```
 
